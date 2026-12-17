@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resume Analyzer — Smart Skill &amp; NLP Matching Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 2H7C5.89543 2 5 2.89543 5 4V20C5 21.1046 5.89543 22 7 22H17C18.1046 22 19 21.1046 19 20V7L14 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 2V7H19" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9 13L11 15L15 11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">AI Resume Analyzer</span>
+                    <span class="brand-tag">NLP Skill Intelligence</span>
+                </div>
+                <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close navigation">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="dashboard" type="button">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+
+                <button class="nav-item" data-section="analyzer" type="button">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <circle cx="11.5" cy="14.5" r="2.5"/>
+                        <path d="M13.5 16.5L16 19"/>
+                    </svg>
+                    <span>Resume Analyzer</span>
+                </button>
+
+                <button class="nav-item" data-section="history" type="button">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 7 12 12 15.5 14"/>
+                    </svg>
+                    <span>Analysis History</span>
+                    <span id="historyCountBadge" class="nav-badge">0</span>
+                </button>
+
+                <button class="nav-item" data-section="about" type="button">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <circle cx="12" cy="8.5" r="0.5" fill="currentColor"/>
+                    </svg>
+                    <span>About</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="privacy-card">
+                    <div class="privacy-card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        <span>Privacy &amp; Transparency</span>
+                    </div>
+                    <p>PDFs are processed in memory and never stored permanently. Scores reflect keyword &amp; TF-IDF matching, not an official ATS score.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6" stroke-linecap="round"/>
+                            <line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"/>
+                            <line x1="3" y1="18" x2="21" y2="18" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle" class="page-title">Dashboard</h1>
+                        <p id="pageSubtitle" class="page-subtitle">Overview of your latest resume skill match and gap insights</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button id="quickAnalyzeNavBtn" class="btn btn-primary" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
+                            <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
+                        </svg>
+                        <span>New Analysis</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content Container -->
+            <main class="content">
+                <!-- ==================== 1. DASHBOARD SECTION ==================== -->
+                <section id="section-dashboard" class="view-section active" aria-labelledby="pageTitle">
+                    <!-- Empty State (shown when no analysis has been loaded yet) -->
+                    <div id="dashboardEmptyState" class="card empty-hero-card">
+                        <div class="empty-hero-icon">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <path d="M9 15l2 2 4-4"/>
+                            </svg>
+                        </div>
+                        <h2>Ready to benchmark your resume?</h2>
+                        <p>
+                            Upload your PDF resume and paste a target job description to unlock skill gap analytics,
+                            TF-IDF text similarity, and practical improvement suggestions.
+                        </p>
+                        <div class="empty-steps">
+                            <div class="step-pill"><span>1</span> Upload PDF Resume</div>
+                            <div class="step-pill"><span>2</span> Paste Job Description</div>
+                            <div class="step-pill"><span>3</span> Review Match &amp; Gaps</div>
+                        </div>
+                        <button id="emptyStartBtn" class="btn btn-primary btn-lg" type="button">
+                            Go to Resume Analyzer
+                        </button>
+                    </div>
+
+                    <!-- Populated Dashboard (hidden until an analysis is loaded) -->
+                    <div id="dashboardContent" class="dashboard-content hidden">
+                        <!-- Active Analysis Meta Banner -->
+                        <div class="card meta-banner">
+                            <div class="meta-banner-info">
+                                <div class="meta-file-pill">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                    </svg>
+                                    <span id="dashFilename">resume.pdf</span>
+                                </div>
+                                <div class="meta-role">
+                                    <span class="meta-label">Target Role:</span>
+                                    <strong id="dashJobTitle">—</strong>
+                                </div>
+                                <div class="meta-words">
+                                    <span id="dashWordCount">0 words</span>
+                                    <span class="dot-sep">&bull;</span>
+                                    <span id="dashTimestamp">Just now</span>
+                                </div>
+                            </div>
+                            <span class="disclaimer-pill" title="Educational NLP &amp; keyword match">
+                                Keyword &amp; NLP Match (Not Official ATS)
+                            </span>
+                        </div>
+
+                        <!-- KPI Metrics Grid -->
+                        <div class="kpi-grid">
+                            <article class="card kpi-card">
+                                <div class="kpi-header">
+                                    <span class="kpi-label">Skill Match Score</span>
+                                    <span id="kpiMatchTier" class="status-badge status-purple">—</span>
+                                </div>
+                                <div id="kpiMatchValue" class="kpi-value">0%</div>
+                                <p class="kpi-caption">Required skills found in resume</p>
+                            </article>
+
+                            <article class="card kpi-card">
+                                <div class="kpi-header">
+                                    <span class="kpi-label">NLP Text Similarity</span>
+                                    <span class="status-badge status-lavender">TF-IDF</span>
+                                </div>
+                                <div id="kpiSimilarityValue" class="kpi-value">0%</div>
+                                <p class="kpi-caption">Cosine similarity across keywords</p>
+                            </article>
+
+                            <article class="card kpi-card">
+                                <div class="kpi-header">
+                                    <span class="kpi-label">Skills Matched</span>
+                                    <span class="status-badge status-green">Found</span>
+                                </div>
+                                <div id="kpiMatchedCount" class="kpi-value">0 / 0</div>
+                                <p class="kpi-caption">Matched against job requirements</p>
+                            </article>
+
+                            <article class="card kpi-card">
+                                <div class="kpi-header">
+                                    <span class="kpi-label">Missing Skills</span>
+                                    <span class="status-badge status-amber">Gaps</span>
+                                </div>
+                                <div id="kpiMissingCount" class="kpi-value">0</div>
+                                <p class="kpi-caption">Skills mentioned in JD only</p>
+                            </article>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="grid-two-col">
+                            <!-- Left Chart: Radial Gauge + Score Bars -->
+                            <article class="card chart-card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Overall Match Breakdown</h3>
+                                        <p class="card-sub">Visual comparison of keyword match and NLP relevance</p>
+                                    </div>
+                                </div>
+                                <div class="gauge-layout">
+                                    <div class="radial-gauge-wrap">
+                                        <svg class="radial-gauge" viewBox="0 0 160 160" aria-label="Skill match percentage chart">
+                                            <circle class="gauge-track" cx="80" cy="80" r="64" />
+                                            <circle id="gaugeProgressCircle" class="gauge-fill" cx="80" cy="80" r="64" />
+                                        </svg>
+                                        <div class="gauge-center">
+                                            <span id="gaugePercentText" class="gauge-number">0%</span>
+                                            <span class="gauge-label">Skill Match</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="metric-bars">
+                                        <div class="progress-item">
+                                            <div class="progress-label-row">
+                                                <span>Skill Coverage</span>
+                                                <strong id="barSkillPct">0%</strong>
+                                            </div>
+                                            <div class="progress-track">
+                                                <div id="barSkillFill" class="progress-fill" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="progress-item">
+                                            <div class="progress-label-row">
+                                                <span>TF-IDF Text Similarity</span>
+                                                <strong id="barSimilarityPct">0%</strong>
+                                            </div>
+                                            <div class="progress-track">
+                                                <div id="barSimilarityFill" class="progress-fill progress-fill-soft" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="progress-item">
+                                            <div class="progress-label-row">
+                                                <span>Section Completeness</span>
+                                                <strong id="barSectionPct">0%</strong>
+                                            </div>
+                                            <div class="progress-track">
+                                                <div id="barSectionFill" class="progress-fill progress-fill-mint" style="width: 0%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Right Chart: Category Breakdown -->
+                            <article class="card chart-card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Category-Wise Skill Match</h3>
+                                        <p class="card-sub">Matched vs. required skills per technical domain</p>
+                                    </div>
+                                </div>
+                                <div id="categoryChartContainer" class="category-bars">
+                                    <!-- Populated dynamically by script.js -->
+                                </div>
+                            </article>
+                        </div>
+
+                        <!-- Analysis Summary Card -->
+                        <article class="card summary-card">
+                            <div class="summary-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="summary-body">
+                                <h3>Analysis Summary</h3>
+                                <p id="dashSummaryText"></p>
+                                <p id="dashDisclaimerText" class="disclaimer-note"></p>
+                            </div>
+                        </article>
+
+                        <!-- Skills Found & Missing Grid -->
+                        <div class="grid-two-col">
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Matching Skills</h3>
+                                        <p class="card-sub">Skills present in both your resume and the job description</p>
+                                    </div>
+                                    <span id="matchedBadgeCount" class="count-pill count-pill-green">0</span>
+                                </div>
+                                <div id="matchedSkillsList" class="skill-chips"></div>
+                            </article>
+
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Missing Skills</h3>
+                                        <p class="card-sub">Skills listed in the job description not found in your resume</p>
+                                    </div>
+                                    <span id="missingBadgeCount" class="count-pill count-pill-amber">0</span>
+                                </div>
+                                <div id="missingSkillsList" class="skill-chips"></div>
+                            </article>
+                        </div>
+
+                        <!-- Bonus Skills + Suggestions -->
+                        <div class="grid-two-col">
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Additional Resume Skills</h3>
+                                        <p class="card-sub">Extra skills detected in your resume beyond the job description</p>
+                                    </div>
+                                    <span id="extraBadgeCount" class="count-pill count-pill-purple">0</span>
+                                </div>
+                                <div id="extraSkillsList" class="skill-chips"></div>
+                            </article>
+
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Resume Improvement Suggestions</h3>
+                                        <p class="card-sub">Practical recommendations grounded in your extracted text</p>
+                                    </div>
+                                </div>
+                                <div id="suggestionsList" class="suggestions-list"></div>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 2. RESUME ANALYZER SECTION ==================== -->
+                <section id="section-analyzer" class="view-section" aria-label="Resume Analyzer">
+                    <div class="analyzer-layout">
+                        <!-- Input Form Card -->
+                        <form id="analyzerForm" class="card analyzer-form-card" novalidate>
+                            <div class="card-header">
+                                <div>
+                                    <h3>Upload Resume &amp; Job Description</h3>
+                                    <p class="card-sub">Compare your PDF resume against any target role description</p>
+                                </div>
+                            </div>
+
+                            <!-- Error Alert -->
+                            <div id="analyzerErrorBox" class="alert-error hidden" role="alert"></div>
+
+                            <!-- Step 1: PDF Upload -->
+                            <div class="form-group">
+                                <label class="form-label" for="resumeInput">1. Upload Resume (PDF only, max {{ max_upload_mb }} MB)</label>
+                                <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload PDF resume">
+                                    <input id="resumeInput" name="resume" type="file" accept=".pdf,application/pdf" hidden />
+                                    <div class="drop-zone-icon">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                            <polyline points="17 8 12 3 7 8"/>
+                                            <line x1="12" y1="3" x2="12" y2="15"/>
+                                        </svg>
+                                    </div>
+                                    <p class="drop-zone-title">Drag &amp; drop your PDF resume here, or <span>browse files</span></p>
+                                    <p class="drop-zone-hint">Supports text-based PDFs up to {{ max_upload_mb }} MB &bull; Never stored permanently</p>
+                                </div>
+
+                                <!-- Selected File Pill -->
+                                <div id="selectedFileCard" class="selected-file-card hidden">
+                                    <div class="selected-file-meta">
+                                        <div class="file-icon-box">PDF</div>
+                                        <div>
+                                            <div id="selectedFileName" class="selected-file-name">resume.pdf</div>
+                                            <div id="selectedFileSize" class="selected-file-size">0 KB</div>
+                                        </div>
+                                    </div>
+                                    <button id="removeFileBtn" class="btn-text-danger" type="button">Remove</button>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Optional Job Title -->
+                            <div class="form-group">
+                                <label class="form-label" for="jobTitleInput">2. Target Job Title <span class="label-optional">(Optional)</span></label>
+                                <input
+                                    id="jobTitleInput"
+                                    name="job_title"
+                                    type="text"
+                                    class="form-input"
+                                    placeholder="e.g., AI / Machine Learning Intern"
+                                    maxlength="90"
+                                />
+                            </div>
+
+                            <!-- Step 3: Job Description -->
+                            <div class="form-group">
+                                <div class="label-row">
+                                    <label class="form-label" for="jobDescInput">3. Job Description</label>
+                                    <div class="sample-pills">
+                                        <span class="sample-label">Try sample:</span>
+                                        <button type="button" class="sample-btn" data-sample="aiml">AI/ML Intern</button>
+                                        <button type="button" class="sample-btn" data-sample="backend">Python Backend</button>
+                                        <button type="button" class="sample-btn" data-sample="data">Data Analyst</button>
+                                    </div>
+                                </div>
+                                <textarea
+                                    id="jobDescInput"
+                                    name="job_description"
+                                    class="form-textarea"
+                                    rows="9"
+                                    placeholder="Paste the full job description, required technical skills, and responsibilities here..."
+                                ></textarea>
+                                <div class="textarea-footer">
+                                    <span id="jdCharCount">0 characters</span>
+                                    <button id="previewJdSkillsBtn" class="btn btn-secondary btn-sm" type="button">
+                                        Extract JD Skills
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button id="analyzeSubmitBtn" class="btn btn-primary btn-lg btn-full" type="submit">
+                                    <span id="analyzeBtnText">Analyze Resume Match</span>
+                                    <span id="analyzeSpinner" class="spinner hidden" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Right Side Panel: Live JD Skills & Extracted Text Preview -->
+                        <div class="analyzer-side-col">
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Required Skills Detected in JD</h3>
+                                        <p class="card-sub">Preview skills extracted from the job description</p>
+                                    </div>
+                                    <span id="jdPreviewCount" class="count-pill count-pill-purple">0</span>
+                                </div>
+                                <div id="jdPreviewContainer" class="jd-preview-empty">
+                                    Paste a job description and click <strong>Extract JD Skills</strong> (or run a full analysis) to inspect detected skill requirements.
+                                </div>
+                            </article>
+
+                            <article class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h3>Extracted Resume Preview</h3>
+                                        <p class="card-sub">Snippet of text parsed by PyPDF during your latest run</p>
+                                    </div>
+                                </div>
+                                <div id="resumeExcerptBox" class="excerpt-box">
+                                    Upload a PDF and click <strong>Analyze Resume Match</strong> to verify extracted text and view section checks.
+                                </div>
+                                <div id="sectionsChecklist" class="sections-checklist hidden"></div>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. ANALYSIS HISTORY SECTION ==================== -->
+                <section id="section-history" class="view-section" aria-label="Analysis History">
+                    <div class="history-stats-row">
+                        <div class="card mini-stat">
+                            <span class="mini-stat-label">Saved Analyses</span>
+                            <strong id="histTotalCount" class="mini-stat-value">0</strong>
+                        </div>
+                        <div class="card mini-stat">
+                            <span class="mini-stat-label">Average Skill Match</span>
+                            <strong id="histAvgMatch" class="mini-stat-value">0%</strong>
+                        </div>
+                        <div class="card mini-stat">
+                            <span class="mini-stat-label">Highest Match</span>
+                            <strong id="histBestMatch" class="mini-stat-value">0%</strong>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="history-toolbar">
+                            <div class="search-wrap">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                <input
+                                    id="historySearchInput"
+                                    type="search"
+                                    class="search-input"
+                                    placeholder="Search by filename or role..."
+                                />
+                            </div>
+                            <button id="clearHistoryBtn" class="btn btn-secondary btn-sm" type="button">
+                                Clear All History
+                            </button>
+                        </div>
+
+                        <div id="historyEmptyState" class="history-empty">
+                            No saved analyses yet. Run your first resume analysis to see your SQLite history here.
+                        </div>
+
+                        <div id="historyTableWrap" class="table-wrap hidden">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Resume File</th>
+                                        <th>Target Role</th>
+                                        <th>Skill Match</th>
+                                        <th>NLP Similarity</th>
+                                        <th>Skills</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 4. ABOUT SECTION ==================== -->
+                <section id="section-about" class="view-section" aria-label="About AI Resume Analyzer">
+                    <div class="about-grid">
+                        <article class="card about-hero">
+                            <span class="status-badge status-purple">Educational NLP Tool</span>
+                            <h2>About AI Resume Analyzer</h2>
+                            <p>
+                                AI Resume Analyzer is an intermediate-level web application designed to help students and
+                                job seekers compare their PDF resumes against job descriptions using transparent keyword
+                                extraction and classic Natural Language Processing (NLP) techniques.
+                            </p>
+                        </article>
+
+                        <article class="card">
+                            <h3>How Scoring Works</h3>
+                            <ul class="about-list">
+                                <li>
+                                    <strong>PDF Text Extraction:</strong> Uses <code>PyPDF</code> to read embedded text directly
+                                    from uploaded PDF bytes in memory without saving your resume file to disk.
+                                </li>
+                                <li>
+                                    <strong>Boundary-Safe Skill Matching:</strong> Matches curated technical and professional
+                                    skills (including aliases like <code>ML</code>, <code>Sklearn</code>, and <code>NLP</code>)
+                                    using token boundaries so unrelated words are not falsely flagged.
+                                </li>
+                                <li>
+                                    <strong>TF-IDF Cosine Similarity:</strong> Computes smoothed TF-IDF vectors across
+                                    cleaned unigrams and bigrams to measure overall vocabulary alignment between your resume
+                                    and the job posting.
+                                </li>
+                            </ul>
+                        </article>
+
+                        <article class="card">
+                            <h3>Important Disclaimer</h3>
+                            <p class="about-text">
+                                The percentages shown on this dashboard are generated from automated keyword matching and
+                                TF-IDF text similarity. They are <strong>not</strong> an official proprietary Applicant
+                                Tracking System (ATS) score, and hiring decisions always depend on human review, project
+                                depth, and interview performance.
+                            </p>
+                        </article>
+
+                        <article class="card">
+                            <h3>Technology Stack</h3>
+                            <div class="tech-pills">
+                                <span class="chip chip-purple">Python Flask</span>
+                                <span class="chip chip-purple">PyPDF</span>
+                                <span class="chip chip-purple">TF-IDF &amp; Cosine Similarity</span>
+                                <span class="chip chip-purple">SQLite</span>
+                                <span class="chip chip-purple">HTML5 &amp; CSS3</span>
+                                <span class="chip chip-purple">Vanilla JavaScript</span>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
